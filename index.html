@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ōyashima Character Forge</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <section class="header">
+      <h1>Ōyashima Character Forge</h1>
+      <p class="sub">
+        A JavaScript-powered dice-rolling character generator flavored for the myth-woven Eight Isles.
+        Roll a wandering hero, servant of a clan, trickster yokai, shrine-guard, mountain ascetic, or serpent-marked soul.
+      </p>
+    </section>
+
+    <section class="grid">
+      <aside class="panel controls">
+        <h2>Forge Controls</h2>
+
+        <div class="control-group">
+          <label for="nameInput">Character Name</label>
+          <input id="nameInput" placeholder="Leave blank to generate a name" />
+
+          <div class="row" style="margin-top:10px;">
+            <div>
+              <label for="genderSelect">Name Style</label>
+              <select id="genderSelect">
+                <option value="mixed">Mixed</option>
+                <option value="masc">Masculine</option>
+                <option value="fem">Feminine</option>
+              </select>
+            </div>
+            <div>
+              <label for="methodSelect">Ability Method</label>
+              <select id="methodSelect">
+                <option value="4d6">4d6 drop lowest</option>
+                <option value="3d6">3d6 straight</option>
+                <option value="standard">Standard array</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="row">
+            <div>
+              <label for="raceMode">Shuzoku</label>
+              <select id="raceMode">
+                <option value="random">Random</option>
+                <option value="Human">Human</option>
+                <option value="Aka-Tengu">Aka-Tengu</option>
+                <option value="Bakeneko">Bakeneko</option>
+                <option value="Inugami">Inugami</option>
+                <option value="Kitsune">Kitsune</option>
+                <option value="Tanuki">Tanuki</option>
+                <option value="Korobokkuru">Korobokkuru</option>
+                <option value="Hitotsume Kozō">Hitotsume Kozō</option>
+                <option value="Sarugami">Sarugami</option>
+              </select>
+            </div>
+            <div>
+              <label for="classMode">Class</label>
+              <select id="classMode">
+                <option value="random">Random</option>
+                <option value="Artificer">Artificer</option>
+                <option value="Bard">Bard</option>
+                <option value="Barbarian">Barbarian</option>
+                <option value="Budoka">Budoka</option>
+                <option value="Fighter">Fighter</option>
+                <option value="Onmyoji">Onmyoji</option>
+                <option value="Priest">Priest</option>
+                <option value="Ranger">Ranger</option>
+                <option value="Samurai">Samurai</option>
+                <option value="Sohei">Sohei</option>
+                <option value="Sorcerer">Sorcerer</option>
+                <option value="Sumo">Sumo</option>
+                <option value="Warlock">Warlock</option>
+                <option value="Yamabushi">Yamabushi</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <div>
+              <label for="backgroundMode">Background</label>
+              <select id="backgroundMode">
+                <option value="random">Random</option>
+                <option value="Blacksmith Ashigaru">Blacksmith Ashigaru</option>
+                <option value="Farmer Ashigaru">Farmer Ashigaru</option>
+                <option value="Falconer">Falconer</option>
+                <option value="Hunter Ashigaru">Hunter Ashigaru</option>
+                <option value="Medic Ashigaru">Medic Ashigaru</option>
+                <option value="Kurokage Ninja">Kurokage Ninja</option>
+                <option value="Onmitsu Spy">Onmitsu Spy</option>
+                <option value="Yujin Shinobi">Yujin Shinobi</option>
+                <option value="Kogi">Kogi</option>
+                <option value="Myoji">Myoji</option>
+                <option value="Ronin">Ronin</option>
+                <option value="Senpai">Senpai</option>
+                <option value="Shugenja Acolyte">Shugenja Acolyte</option>
+                <option value="Temple Attendant">Temple Attendant</option>
+                <option value="Wokou Raider">Wokou Raider</option>
+              </select>
+            </div>
+            <div>
+              <label for="alignmentMode">Alignment</label>
+              <select id="alignmentMode">
+                <option value="random">Random</option>
+                <option value="忠義 - Chūgi">忠義 - Chūgi</option>
+                <option value="仁 - Jin">仁 - Jin</option>
+                <option value="正義の無法者 - Seigi no Muhōmono">正義の無法者 - Seigi no Muhōmono</option>
+                <option value="法 - Hō">法 - Hō</option>
+                <option value="中庸 - Chūyō">中庸 - Chūyō</option>
+                <option value="風来坊 - Fūraibō">風来坊 - Fūraibō</option>
+                <option value="暴政 - Bōsei">暴政 - Bōsei</option>
+                <option value="冷酷 - Reikoku">冷酷 - Reikoku</option>
+                <option value="鬼 - Oni">鬼 - Oni</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="notesInput">Story Seed Override</label>
+          <textarea id="notesInput" placeholder="Optional custom note to add to the character concept"></textarea>
+          <div class="btn-row">
+            <button class="primary" id="generateBtn">Generate Character</button>
+            <button class="secondary" id="rerollStatsBtn">Reroll Stats Only</button>
+          </div>
+          <div class="btn-row">
+            <button id="randomNameBtn">Random Name</button>
+            <button id="copyBtn">Copy Summary</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="panel">
+        <div class="result-block">
+          <div class="big-name" id="charName">The forge awaits...</div>
+          <div class="muted" id="charTitle">Generate a hero to begin.</div>
+          <div class="tag-list" id="topTags"></div>
+        </div>
+
+        <div class="result-block">
+          <h2>Six Pillars</h2>
+          <div class="pillars" id="pillarGrid"></div>
+          <div class="footer-note" id="abilityLog"></div>
+        </div>
+
+        <div class="result-block two-col">
+          <div>
+            <h2>Character Path</h2>
+            <div class="cards" id="detailCards"></div>
+          </div>
+          <div>
+            <h2>Ōyashima Threads</h2>
+            <div class="card">
+              <h3>Fate & Setting Hooks</h3>
+              <div class="roll-log" id="worldHooks"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-block">
+          <h2>Character Summary</h2>
+          <div class="card">
+            <p id="summaryText"></p>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <script>
+    const abilityMeta = [
+      { key: 'STR', label: 'Strength', kanji: '力', jp: 'Chikara' },
+      { key: 'DEX', label: 'Dexterity', kanji: '技', jp: 'Waza' },
+      { key: 'CON', label: 'Constitution', kanji: '体', jp: 'Karada' },
+      { key: 'INT', label: 'Intelligence', kanji: '知', jp: 'Chi' },
+      { key: 'WIS', label: 'Wisdom', kanji: '慧', jp: 'Kei' },
+      { key: 'CHA', label: 'Charisma', kanji: '魅', jp: 'Mi' }
+    ];
+
+    const races = {
+      'Human': {
+        bonuses: {},
+        summary: 'Adaptable mortals of the Eight Isles, equally at home in court, village, temple, or battlefield.',
+        features: ['Versatile upbringing', 'Clan-bound or rootless by choice', 'Ideal for any path']
+      },
+      'Aka-Tengu': {
+        bonuses: { DEX: 2, WIS: 1 },
+        summary: 'Crimson-faced, flightless tengu of mountain shrines, famed for agility, perception, and martial discipline.',
+        features: ['Climbing speed', 'Advantage vs being knocked prone', 'Deception and Perception', 'Traditional weapon training']
+      },
+      'Bakeneko': {
+        bonuses: { DEX: 2, WIS: 1 },
+        summary: 'Yokai-touched catfolk who move like shadows and see what others overlook.',
+        features: ['Feline grace', 'Otherworldly instincts', 'Stealthy presence']
+      },
+      'Inugami': {
+        bonuses: { WIS: 2, CON: 1 },
+        summary: 'Spiritual hound-folk known for loyalty, sharp senses, and fierce devotion.',
+        features: ['Guardian instinct', 'Keen scent', 'Faithful temperament']
+      },
+      'Kitsune': {
+        bonuses: { CHA: 2, INT: 1 },
+        summary: 'Fox spirits gifted in charm, trickery, illusion, and old secrets.',
+        features: ['Fox magic', 'Silver tongue', 'Yokai cunning']
+      },
+      'Tanuki': {
+        bonuses: { CHA: 2, CON: 1 },
+        summary: 'Merry shapeshifting tricksters, drinkers, wanderers, and accidental heroes.',
+        features: ['Comic deception', 'Hardy belly', 'Fortune-bending mischief']
+      },
+      'Korobokkuru': {
+        bonuses: { INT: 2, DEX: 1 },
+        summary: 'Small hidden folk of old forests, masters of illusion, craft, and protective irezumi.',
+        features: ['Small stature', 'Tattoo lore', 'Protectors of nature']
+      },
+      'Hitotsume Kozō': {
+        bonuses: { WIS: 2, CHA: 1 },
+        summary: 'One-eyed yokai with uncanny sight, spiritual strangeness, and eerie innocence.',
+        features: ['Unnerving gaze', 'Perceptive intuition', 'Folkloric oddity']
+      },
+      'Sarugami': {
+        bonuses: { DEX: 2, STR: 1 },
+        summary: 'Primal monkey-spirits of mountain and jungle, quick of limb and bold of heart.',
+        features: ['Climber', 'Wild momentum', 'Prankster ferocity']
+      }
+    };
+
+    const classes = {
+      'Artificer': { prime: ['INT'], summary: 'A crafter of devices, charms, alchemy, and clever battlefield tools.' },
+      'Bard': { prime: ['CHA'], summary: 'A poet, performer, and keeper of stories whose art shifts hearts and fate.' },
+      'Barbarian': { prime: ['STR', 'CON'], summary: 'A ferocious warrior who survives through raw body and overwhelming fury.' },
+      'Budoka': { prime: ['DEX', 'WIS'], summary: 'A disciplined martial artist walking the path of body, breath, and technique.' },
+      'Fighter': { prime: ['STR', 'DEX'], summary: 'A seasoned warrior drilled in the weapons and realities of war.' },
+      'Onmyoji': { prime: ['INT', 'WIS'], summary: 'A scholar-exorcist who commands wards, talismans, omens, and spirit arts.' },
+      'Priest': { prime: ['WIS'], summary: 'A keeper of sacred rites who channels divine authority and ritual care.' },
+      'Ranger': { prime: ['DEX', 'WIS'], summary: 'A hunter and tracker whose bond to wilderness or beast shapes the hunt.' },
+      'Samurai': { prime: ['STR', 'CHA'], summary: 'A warrior of duty, presence, and steel, shaped by honor and expectation.' },
+      'Sohei': { prime: ['STR', 'WIS'], summary: 'A militant monk who joins temple discipline with battlefield conviction.' },
+      'Sorcerer': { prime: ['CHA'], summary: 'A vessel of bloodline power, haunted spirit legacy, or storming inner force.' },
+      'Sumo': { prime: ['STR', 'CON'], summary: 'A living mountain of balance, leverage, ritual strength, and crushing force.' },
+      'Warlock': { prime: ['CHA'], summary: 'A pact-bound soul walking beside foxfire, serpents, or darker promises.' },
+      'Yamabushi': { prime: ['WIS', 'CON'], summary: 'A mountain ascetic who draws power from austerity, pilgrimage, and sacred peaks.' }
+    };
+
+    const backgrounds = {
+      'Blacksmith Ashigaru': {
+        skills: ['Athletics', 'Investigation'],
+        feature: 'Armorer\'s Insight',
+        summary: 'A forge-trained foot soldier who knows steel, structure, and battlefield equipment.'
+      },
+      'Farmer Ashigaru': {
+        skills: ['Nature', 'Survival'],
+        feature: 'Seasoned Worker',
+        summary: 'A peasant-soldier hardened by weather, toil, and the rhythms of the land.'
+      },
+      'Falconer': {
+        skills: ['Perception', 'Animal Handling'],
+        feature: 'Sky-Bond',
+        summary: 'A hawk-keeper whose patient eye and sacred bond with the skies define their path.'
+      },
+      'Hunter Ashigaru': {
+        skills: ['Stealth', 'Survival'],
+        feature: 'Fieldcraft',
+        summary: 'A scout and hunter turned soldier, comfortable where roads vanish into brush.'
+      },
+      'Medic Ashigaru': {
+        skills: ['Medicine', 'Insight'],
+        feature: 'Battlefield Triage',
+        summary: 'A practical healer shaped by blood, panic, and the need to keep others standing.'
+      },
+      'Kurokage Ninja': {
+        skills: ['Stealth', 'Deception'],
+        feature: 'Shadow Network',
+        summary: 'A covert operative trained to vanish, sabotage, and strike from hidden angles.'
+      },
+      'Onmitsu Spy': {
+        skills: ['Stealth', 'Investigation'],
+        feature: 'Government Contact',
+        summary: 'A state-sanctioned intelligence agent trusted with dangerous secrets.'
+      },
+      'Yujin Shinobi': {
+        skills: ['Stealth', 'Jutsu'],
+        feature: 'Whispering Dust',
+        summary: 'An illusion-laced infiltrator who bends perception rather than merely hiding from it.'
+      },
+      'Kogi': {
+        skills: ['Persuasion', 'History'],
+        feature: 'Courtly Bearing',
+        summary: 'A noble raised for service, rank, and the politics of houses and retainers.'
+      },
+      'Myoji': {
+        skills: ['Religion', 'Insight'],
+        feature: 'Lineage Authority',
+        summary: 'A person of recognized name and inherited standing, shaped by ancestry.'
+      },
+      'Ronin': {
+        skills: ['Intimidation', 'Survival'],
+        feature: 'Masterless Reputation',
+        summary: 'A wandering former retainer balancing pride, loss, and hard-earned freedom.'
+      },
+      'Senpai': {
+        skills: ['Performance', 'Persuasion'],
+        feature: 'Mentor\'s Presence',
+        summary: 'An elder student or senior disciple accustomed to guiding others.'
+      },
+      'Shugenja Acolyte': {
+        skills: ['Religion', 'Medicine'],
+        feature: 'Shrine Shelter',
+        summary: 'A servant of rites and sacred spaces, familiar with purification and prayer.'
+      },
+      'Temple Attendant': {
+        skills: ['Insight', 'History'],
+        feature: 'Sacred Etiquette',
+        summary: 'A keeper of ritual order and inherited temple customs.'
+      },
+      'Wokou Raider': {
+        skills: ['Athletics', 'Intimidation'],
+        feature: 'Sea Raider',
+        summary: 'A hardened coastal marauder or survivor of piracy and salt-soaked violence.'
+      }
+    };
+
+    const alignments = [
+      '忠義 - Chūgi',
+      '仁 - Jin',
+      '正義の無法者 - Seigi no Muhōmono',
+      '法 - Hō',
+      '中庸 - Chūyō',
+      '風来坊 - Fūraibō',
+      '暴政 - Bōsei',
+      '冷酷 - Reikoku',
+      '鬼 - Oni'
+    ];
+
+    const clans = [
+      'a fading provincial clan',
+      'a mountain temple household',
+      'a shrine line sworn to warding spirits',
+      'a merchant family tangled in politics',
+      'a disgraced house seeking restoration',
+      'a hidden village of shinobi sympathizers',
+      'no clan at all, only a traveler\'s name'
+    ];
+
+    const regions = [
+      'Hanabi',
+      'the mountain roads of a sacred province',
+      'a misty coastal village',
+      'a temple town in the highlands',
+      'a bamboo-shadowed district',
+      'a rural valley haunted by old shrines',
+      'the edge of a forbidden forest'
+    ];
+
+    const kami = [
+      'Amaterasu',
+      'Susanoo',
+      'Inari',
+      'Hachiman',
+      'Tsukuyomi',
+      'a local river kami',
+      'a nameless mountain spirit',
+      'a fox patron of hidden roads'
+    ];
+
+    const omens = [
+      'a white fox crossed your path at dawn',
+      'your reflection once smiled before you did',
+      'an old shrine bell rang without human hands',
+      'a serpent shed its skin outside your door',
+      'crows gathered on the roof the day you were born',
+      'your dreams keep returning to a flooded torii gate',
+      'someone dead has appeared in your sleep three nights in a row'
+    ];
+
+    const drives = [
+      'restore a broken family name',
+      'repay a life-debt to a shrine, mentor, or spirit',
+      'destroy a curse before it takes root',
+      'hunt those who burned your home',
+      'find a legendary blade or relic',
+      'prove yokai and humans can coexist',
+      'prevent Orochi\'s cult from gathering strength',
+      'earn a place worthy of song'
+    ];
+
+    const burdens = [
+      'You are marked by a troubling prophecy.',
+      'You owe a dangerous favor to a noble house.',
+      'A spirit follows you and whispers advice at inconvenient times.',
+      'You once failed your duty and cannot forget it.',
+      'Someone believes you are the heir to a false legend.',
+      'Your body carries a visible sign of the spirit world.',
+      'You fear what you might become if pushed too far.'
+    ];
+
+    const companions = [
+      'a hawk with uncanny timing',
+      'a half-broken prayer bead strand',
+      'a scarred tanuki flask',
+      'a folding fan painted with warding sigils',
+      'a weathered family mon crest',
+      'a sword charm tied with red thread',
+      'a paper talisman that never burns'
+    ];
+
+    const firstNamesMasc = ['Akio', 'Daichi', 'Hayato', 'Isamu', 'Jiro', 'Katsuro', 'Masanori', 'Naoki', 'Raiden', 'Shoma', 'Takeshi', 'Yori'];
+    const firstNamesFem = ['Aoi', 'Chiyo', 'Hotaru', 'Kaede', 'Kiyomi', 'Mizuki', 'Nao', 'Reina', 'Suzu', 'Tomoe', 'Yuna', 'Yuzuki'];
+    const surnames = ['Akamatsu', 'Fujibayashi', 'Hoshino', 'Ishikawa', 'Kagetsu', 'Kisaragi', 'Midori', 'Shirakawa', 'Takamori', 'Tsuchimikado', 'Uesugi', 'Yorozu'];
+
+    function rand(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function rollDie(sides) {
+      return Math.floor(Math.random() * sides) + 1;
+    }
+
+    function mod(score) {
+      return Math.floor((score - 10) / 2);
+    }
+
+    function formatMod(score) {
+      const m = mod(score);
+      return m >= 0 ? `+${m}` : `${m}`;
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function rollAbility(method) {
+      if (method === 'standard') {
+        return { total: null, rolls: [], standard: true };
+      }
+      const count = method === '3d6' ? 3 : 4;
+      const rolls = Array.from({ length: count }, () => rollDie(6));
+      const sorted = [...rolls].sort((a, b) => a - b);
+      const kept = method === '4d6' ? sorted.slice(1) : rolls;
+      return { total: kept.reduce((a, b) => a + b, 0), rolls, kept, standard: false };
+    }
+
+    function chooseWeightedClass(raceName) {
+      const weights = {
+        'Aka-Tengu': ['Budoka', 'Ranger', 'Sohei', 'Samurai', 'Onmyoji'],
+        'Bakeneko': ['Ranger', 'Bard', 'Warlock', 'Yujin Shinobi'],
+        'Inugami': ['Priest', 'Ranger', 'Sohei', 'Fighter'],
+        'Kitsune': ['Bard', 'Warlock', 'Onmyoji', 'Sorcerer'],
+        'Tanuki': ['Bard', 'Barbarian', 'Warlock', 'Ranger'],
+        'Korobokkuru': ['Artificer', 'Onmyoji', 'Ranger'],
+        'Hitotsume Kozō': ['Priest', 'Onmyoji', 'Sorcerer'],
+        'Sarugami': ['Budoka', 'Barbarian', 'Ranger', 'Sumo'],
+        'Human': Object.keys(classes)
+      };
+      const pool = weights[raceName] || Object.keys(classes);
+      const candidate = rand(pool);
+      return classes[candidate] ? candidate : rand(Object.keys(classes));
+    }
+
+    function pickChoice(mode, options, specialPicker = null) {
+      if (mode && mode !== 'random') return mode;
+      return specialPicker ? specialPicker() : rand(options);
+    }
+
+    function assignAbilities(method, className, raceName) {
+      const race = races[raceName];
+      const favored = classes[className].prime;
+      const order = abilityMeta.map(a => a.key);
+      let scores = {};
+      let log = [];
+
+      if (method === 'standard') {
+        const array = [15, 14, 13, 12, 10, 8];
+        const priorities = [...favored, ...order.filter(k => !favored.includes(k))];
+        priorities.forEach((key, idx) => {
+          scores[key] = array[idx];
+        });
+        log.push(`Standard array assigned with priority to ${favored.join(' / ')}.`);
+      } else {
+        const rolled = order.map(() => rollAbility(method));
+        const totals = rolled.map(r => r.total).sort((a, b) => b - a);
+        const priorities = [...favored, ...order.filter(k => !favored.includes(k))];
+        priorities.forEach((key, idx) => {
+          scores[key] = totals[idx];
+        });
+        log = rolled.map((r, i) => {
+          const detail = r.rolls.join(', ');
+          const kept = r.kept ? ` -> kept ${r.kept.join(', ')}` : '';
+          return `Roll ${i + 1}: [${detail}]${kept} = ${r.total}`;
+        });
+      }
+
+      for (const [k, v] of Object.entries(race.bonuses)) {
+        scores[k] = (scores[k] || 10) + v;
+      }
+
+      return { scores, log };
+    }
+
+    function generateName(style) {
+      const first = style === 'masc'
+        ? rand(firstNamesMasc)
+        : style === 'fem'
+          ? rand(firstNamesFem)
+          : rand([...firstNamesMasc, ...firstNamesFem]);
+      return `${rand(surnames)} ${first}`;
+    }
+
+    function buildCharacter(rerollStatsOnly = false) {
+      const currentName = document.getElementById('charName').dataset.name || '';
+      const nameInput = document.getElementById('nameInput').value.trim();
+      const style = document.getElementById('genderSelect').value;
+      const method = document.getElementById('methodSelect').value;
+      const raceChoice = document.getElementById('raceMode').value;
+      const classChoice = document.getElementById('classMode').value;
+      const bgChoice = document.getElementById('backgroundMode').value;
+      const alignChoice = document.getElementById('alignmentMode').value;
+      const notes = document.getElementById('notesInput').value.trim();
+
+      const raceName = rerollStatsOnly ? document.getElementById('charName').dataset.race : pickChoice(raceChoice, Object.keys(races));
+      const className = rerollStatsOnly
+        ? document.getElementById('charName').dataset.class
+        : (classChoice !== 'random' ? classChoice : chooseWeightedClass(raceName));
+      const backgroundName = rerollStatsOnly ? document.getElementById('charName').dataset.background : pickChoice(bgChoice, Object.keys(backgrounds));
+      const alignment = rerollStatsOnly ? document.getElementById('charName').dataset.alignment : pickChoice(alignChoice, alignments);
+
+      const name = rerollStatsOnly
+        ? (currentName || generateName(style))
+        : (nameInput || generateName(style));
+
+      const { scores, log } = assignAbilities(method, className, raceName);
+      const race = races[raceName];
+      const cls = classes[className];
+      const bg = backgrounds[backgroundName];
+
+      const home = rand(regions);
+      const clan = rand(clans);
+      const patron = rand(kami);
+      const omen = rand(omens);
+      const drive = rand(drives);
+      const burden = rand(burdens);
+      const item = rand(companions);
+
+      renderCharacter({
+        name, raceName, className, backgroundName, alignment,
+        scores, log, race, cls, bg, home, clan, patron, omen, drive, burden, item, notes
+      });
+    }
+
+    function renderCharacter(data) {
+      const title = `${data.raceName} ${data.className} • ${data.backgroundName}`;
+      const topTags = [data.alignment, data.home, data.patron, data.bg.feature];
+
+      const nameEl = document.getElementById('charName');
+      nameEl.textContent = data.name;
+      nameEl.dataset.name = data.name;
+      nameEl.dataset.race = data.raceName;
+      nameEl.dataset.class = data.className;
+      nameEl.dataset.background = data.backgroundName;
+      nameEl.dataset.alignment = data.alignment;
+
+      document.getElementById('charTitle').textContent = title;
+
+      document.getElementById('topTags').innerHTML = topTags
+        .map(tag => `<span class="tag">${tag}</span>`)
+        .join('');
+
+      document.getElementById('pillarGrid').innerHTML = abilityMeta.map(a => {
+        const score = data.scores[a.key];
+        return `
+          <div class="pillar">
+            <span class="kanji">${a.kanji}</span>
+            <div>${a.label}</div>
+            <span class="score">${score}</span>
+            <span class="modifier">Modifier ${formatMod(score)}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('abilityLog').innerHTML = `<strong>Roll Log:</strong><br>${data.log.join('<br>')}`;
+
+      const cards = [
+        {
+          title: 'Shuzoku',
+          body: data.race.summary,
+          tags: data.race.features
+        },
+        {
+          title: 'Class Path',
+          body: data.cls.summary,
+          tags: [`Prime Pillars: ${data.cls.prime.join(' / ')}`]
+        },
+        {
+          title: 'Background',
+          body: data.bg.summary,
+          tags: [`Skills: ${data.bg.skills.join(', ')}`, `Feature: ${data.bg.feature}`]
+        },
+        {
+          title: 'Story Threads',
+          body: `Born in ${data.home} and tied to ${data.clan}, this hero moves beneath the gaze of ${data.patron}.`,
+          tags: ['Mythic hook ready', 'Session-zero friendly']
+        }
+      ];
+
+      document.getElementById('detailCards').innerHTML = cards.map(card => `
+        <div class="card">
+          <h3>${card.title}</h3>
+          <p>${card.body}</p>
+          <div class="tag-list">${card.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('worldHooks').textContent = [
+        `Homeland: ${data.home}`,
+        `Clan Tie: ${data.clan}`,
+        `Patron Kami: ${data.patron}`,
+        `Omen: ${data.omen}`,
+        `Driving Goal: ${data.drive}`,
+        `Burden: ${data.burden}`,
+        `Keepsake: ${data.item}`,
+        data.notes ? `Custom Note: ${data.notes}` : 'Custom Note: none'
+      ].join('\n');
+
+      const summary = `${data.name} is a ${data.alignment} ${data.raceName} ${data.className} from ${data.home}. ` +
+        `Raised within ${data.clan}, they carry the training of a ${data.backgroundName} and travel under the shadow of ${data.patron}. ` +
+        `${capitalize(data.drive)}. Yet ${lowerFirst(data.burden)} Their omen remains clear: ${data.omen}. ` +
+        `They keep close ${data.item}. ` +
+        `Highest pillars: ${topThreeScores(data.scores)}.`;
+
+      document.getElementById('summaryText').textContent = summary;
+    }
+
+    function topThreeScores(scores) {
+      return Object.entries(scores)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([key, value]) => `${abilityMeta.find(a => a.key === key).kanji} ${value}`)
+        .join(', ');
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function lowerFirst(str) {
+      return str.charAt(0).toLowerCase() + str.slice(1);
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', () => buildCharacter(false));
+    document.getElementById('rerollStatsBtn').addEventListener('click', () => {
+      const hasCharacter = document.getElementById('charName').dataset.class;
+      if (hasCharacter) buildCharacter(true);
+      else buildCharacter(false);
+    });
+    document.getElementById('randomNameBtn').addEventListener('click', () => {
+      document.getElementById('nameInput').value = generateName(document.getElementById('genderSelect').value);
+    });
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const text = [
+        document.getElementById('charName').textContent,
+        document.getElementById('charTitle').textContent,
+        document.getElementById('summaryText').textContent,
+        document.getElementById('worldHooks').textContent
+      ].join('\n\n');
+
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('Character summary copied.');
+      } catch (err) {
+        alert('Copy failed in this browser context.');
+      }
+    });
+
+    buildCharacter(false);
+  </script>
+</body>
+</html>
+
